@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Carnet de Voyage</title>
+  <meta name="theme-color" content="#4A5B45" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Crect width='512' height='512' fill='%234A5B45'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia' font-size='160' fill='white'%3E%C3%89%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root{
+      --bg:#0f1410; --panel:#1b231b; --muted:#A6B2A3; --brand:#4A5B45; --brand2:#395A72; --ink:#ECEFEA; --ink2:#D9D9D6; --accent:#5B4636;
+      --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.30);
+    }
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{margin:0;background:linear-gradient(180deg,#0b0f0b,#121812);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+    .app{min-height:100dvh;display:flex;flex-direction:column;}
+    header{position:sticky;top:0;backdrop-filter:blur(10px);background:rgba(25,33,25,.6);border-bottom:1px solid rgba(255,255,255,.05);z-index:10}
+    .bar{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+    .title{font-weight:700;letter-spacing:.3px}
+    .grid{max-width:980px;margin:18px auto 70px;padding:0 16px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    @media(min-width:820px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .card{position:relative;overflow:hidden;border-radius:var(--radius);box-shadow:var(--shadow);background:#000;height:190px}
+    .card img{width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.05)}
+    .badge{position:absolute;inset:auto 10px 10px 10px;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55));padding:10px 12px;border-radius:14px;color:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+    .badge small{opacity:.9;font-weight:500}
+    .cta{all:unset;position:absolute;inset:0;cursor:pointer}
+    .view{max-width:980px;margin:8px auto 100px;padding:0 16px;display:none}
+    .view.active{display:block}
+    .hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+    .hero img{width:100%;height:260px;object-fit:cover;display:block;}
+    .hero .label{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);padding:8px 10px;border-radius:12px;font-weight:600}
+    .tabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+    .tab{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#152015;color:var(--ink2);cursor:pointer}
+    .tab.active{background:var(--brand);color:#fff;border-color:transparent}
+    .panel{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+    h2{margin:10px 0 6px;font-size:18px}
+    h3{margin:14px 0 8px;font-size:15px;color:var(--muted)}
+    p{margin:6px 0 10px;line-height:1.5}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+    .chip{background:#223222;color:#bcd0bd;border:1px solid rgba(255,255,255,.08);padding:6px 10px;border-radius:999px;font-size:12px}
+    .must{border-left:4px solid #6fb26f;background:#142214;padding:10px;border-radius:10px}
+    footer{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(12,16,12,.2),rgba(12,16,12,.85));backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.05)}
+    .foot{max-width:980px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px}
+    .btn{background:var(--brand2);color:#fff;border:none;border-radius:12px;padding:10px 12px;font-weight:600}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,.15)}
+    a.inline{color:#b9d7ff}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="bar">
+      <div class="title">Carnet de Voyage</div>
+      <div style="margin-left:auto;opacity:.8;font-size:13px">Écosse · Mars 2026</div>
+    </div>
+  </header>
+
+  <!-- Liste des destinations (cartes) -->
+  <section id="home" class="grid">
+    <!-- Carte Écosse -->
+    <article class="card">
+      <img alt="Écosse" src="https://images.unsplash.com/photo-1520975764742-9b9080c2436b?q=80&w=1400&auto=format&fit=crop" />
+      <div class="badge"><div>Écosse</div><small>Mars 2026</small></div>
+      <button class="cta" data-open="ecosse"></button>
+    </article>
+    <!-- Exemple d'autre pays (à dupliquer plus tard) -->
+    <article class="card" style="opacity:.45;filter:grayscale(.2)">
+      <img alt="Italie" src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=1400&auto=format&fit=crop" />
+      <div class="badge"><div>Italie</div><small>exemple</small></div>
+      <button class="cta" onclick="alert('Ajoute ton prochain voyage ici ✨')"></button>
+    </article>
+  </section>
+
+  <!-- Vue destination : Écosse -->
+  <section id="ecosse" class="view">
+    <div class="hero">
+      <img alt="Glencoe" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1600&auto=format&fit=crop" />
+      <div class="label">Écosse · Highlands & Skye</div>
+    </div>
+
+    <div class="tabs" id="dayTabs"></div>
+    <div class="panel" id="dayContent"></div>
+
+    <div style="height:60px"></div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <button class="btn ghost" id="backBtn">◀ Accueil</button>
+      <button class="btn" id="installBtn" title="Ajouter sur l'écran d'accueil">+ Ajouter</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// --- Données du guide (Écosse) ---
+const guideData = {
+  id: 'ecosse',
+  title: 'Écosse – Aventure à Deux',
+  days: [
+    {
+      id:'j1',
+      title:'Jour 1 — Édimbourg → Glencoe',
+      subtitle:'La vallée des légendes',
+      hero:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1600&auto=format&fit=crop',
+      chips:['Stirling','Loch Lomond','Three Sisters','Glen Etive'],
+      must:[
+        'Village de Luss (Loch Lomond) – pause déjeuner',
+        'Points photo : Three Sisters, Buachaille Etive Mòr',
+        'Balade facile : Glencoe Lochan Trail (~45 min)'
+      ],
+      plan:[
+`Matin : Arrivée à Édimbourg, récupération de la voiture.\nRoute vers Stirling puis Loch Lomond (Luss).`,
+`Après-midi : Route panoramique vers Glencoe. Arrêts photo : Three Sisters, Buachaille Etive Mòr, Glen Etive (Skyfall).`,
+`Soirée : Dîner au Clachaig Inn. Nuit à Glencoe / Kingshouse Hotel.`
+      ]
+    },
+    {
+      id:'j2',
+      title:'Jour 2 — Glencoe → Eilean Donan → Île de Skye',
+      subtitle:'Route mythique & château iconique',
+      hero:'https://images.unsplash.com/photo-1622890006630-1d05e9b0ce3a?q=80&w=1600&auto=format&fit=crop',
+      chips:['Fort William','Eilean Donan','Fairy Pools','Portree'],
+      must:[
+        'Visite d’Eilean Donan Castle',
+        'Balade aux Fairy Pools (si météo ok)',
+        'Soirée à Portree (Lower Deck)'
+      ],
+      plan:[
+`Matin : Départ de Glencoe, pause à Fort William.`,
+`Après-midi : Visite d’Eilean Donan. Entrée sur Skye via le pont de Kyle. Fairy Pools.`,
+`Soirée : Installation et dîner à Portree.`
+      ]
+    },
+    {
+      id:'j3',
+      title:'Jour 3 — L’île de Skye – merveilles naturelles',
+      subtitle:'Old Man of Storr, Quiraing, Neist Point',
+      hero:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1600&auto=format&fit=crop',
+      chips:['Old Man of Storr','Kilt Rock','Quiraing','Neist Point'],
+      must:[
+        'Rando : Old Man of Storr (45–75 min)',
+        'Kilt Rock & Mealt Falls',
+        'Coucher de soleil à Neist Point'
+      ],
+      plan:[
+`Matin : Randonnée au Old Man of Storr.`,
+`Midi : Pause à Staffin ou pique‑nique.`,
+`Après-midi : Kilt Rock, Quiraing. Option : Dunvegan & Coral Beach.`
+      ]
+    },
+    {
+      id:'j4',
+      title:'Jour 4 — Skye → Glenfinnan → Édimbourg',
+      subtitle:'Viaduc d’Harry Potter & Trossachs',
+      hero:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1600&auto=format&fit=crop',
+      chips:['Glenfinnan','Fort William','Calton Hill'],
+      must:[
+        'Point de vue sur le Glenfinnan Viaduct',
+        'Loch Shiel, Ben Nevis',
+        'Coucher de soleil à Calton Hill (Édimbourg)'
+      ],
+      plan:[
+`Matin : Route retour depuis Skye. Glenfinnan Viaduct.`,
+`Après-midi : Fort William → Parc des Trossachs → Édimbourg.`,
+`Soirée : Dîner à The Witchery / Howies.`
+      ]
+    },
+    {
+      id:'j5',
+      title:'Jour 5 — Départ',
+      subtitle:'Vol 08:30',
+      hero:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=1600&auto=format&fit=crop',
+      chips:['Aéroport','Carburant','Check‑in'],
+      must:[
+        'Trajet hôtel → aéroport ~30 min',
+        'Restitution voiture',
+        'Cartes d’embarquement offline'
+      ],
+      plan:[
+`Matin : Départ tôt pour l’aéroport.`,
+`Astuce : Faire le plein la veille.`
+      ]
+    }
+  ]
+};
+
+// --- UI Logic ---
+const $ = (s, r=document)=>r.querySelector(s);
+const home = $('#home');
+const ecosse = $('#ecosse');
+const dayTabs = $('#dayTabs');
+const dayContent = $('#dayContent');
+const backBtn = $('#backBtn');
+
+function openDestination(id){
+  if(id==='ecosse'){
+    home.style.display='none';
+    ecosse.classList.add('active');
+    renderDays(guideData);
+    location.hash = '#/ecosse';
+  }
+}
+
+function goHome(){
+  ecosse.classList.remove('active');
+  home.style.display='grid';
+  location.hash = '#/home';
+}
+
+function renderDays(guide){
+  dayTabs.innerHTML='';
+  guide.days.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.className='tab'+(i===0?' active':'');
+    b.textContent = d.title;
+    b.onclick=()=>selectDay(i);
+    dayTabs.appendChild(b);
+  });
+  selectDay(0);
+}
+
+function selectDay(idx){
+  [...dayTabs.children].forEach((el,i)=>el.classList.toggle('active', i===idx));
+  const d = guideData.days[idx];
+  dayContent.innerHTML = `
+    <img src="${d.hero}" alt="${d.title}" style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px"/>
+    <h2>${d.title}</h2>
+    <h3>${d.subtitle}</h3>
+    <div class="chips">${d.chips.map(c=>`<span class='chip'>${c}</span>`).join('')}</div>
+    <div class="must">
+      <strong>À ne pas manquer</strong>
+      <ul style="margin:6px 0 0 18px">${d.must.map(m=>`<li>${m}</li>`).join('')}</ul>
+    </div>
+    <h3 style="margin-top:14px">Programme</h3>
+    ${d.plan.map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
+  `;
+}
+
+// Wire cards
+[...document.querySelectorAll('[data-open]')].forEach(btn=>{
+  btn.addEventListener('click',()=>openDestination(btn.dataset.open));
+});
+backBtn.addEventListener('click',goHome);
+
+// Routing on load
+window.addEventListener('hashchange',()=>{
+  if(location.hash.startsWith('#/ecosse')) openDestination('ecosse');
+  else goHome();
+});
+if(location.hash.startsWith('#/ecosse')) openDestination('ecosse');
+
+// --- PWA: Manifest (inline) & Service Worker from Blob ---
+const manifest = {
+  name: 'Carnet de Voyage',
+  short_name: 'Carnet',
+  start_url: '.',
+  display: 'standalone',
+  background_color: '#1b231b',
+  theme_color: '#4A5B45',
+  icons: [
+    { src: 'icon-192.png', sizes: '192x192', type: 'image/png' }
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(manifestBlob);
+const link = document.createElement('link');
+link.rel='manifest';
+link.href=manifestURL;document.head.appendChild(link);
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e)=>{e.preventDefault();deferredPrompt=e;});
+$('#installBtn').addEventListener('click', async ()=>{
+  // iOS: montrer l’instruction Add to Home Screen
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    alert('Sur iPhone : Safari → Partager → Ajouter à l’écran d’accueil');
+    return;
+  }
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; }
+});
+
+// Simple offline cache via SW Blob (best-effort)
+if('serviceWorker' in navigator){
+  const swCode = `self.addEventListener('install',e=>{e.waitUntil(caches.open('carnet-v1').then(c=>c.addAll(['./'])))});
+  self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))})`;
+  const swBlob = new Blob([swCode], {type:'text/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL);
+}
+</script>
+</body>
+</html>
